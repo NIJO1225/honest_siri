@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Overly Honest Siri</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'SF Pro Display', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a1a1a, #000);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            color: #fff;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 800px;
+            background: rgba(30, 30, 30, 0.9);
+            border-radius: 30px;
+            overflow: hidden;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+            position: relative;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .status-bar {
+            display: flex;
+            justify-content: space-between;
+            padding: 15px 20px;
+            background: rgba(0, 0, 0, 0.7);
+            font-size: 14px;
+            color: #aaa;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        
+        .app-title {
+            text-align: center;
+            padding: 30px 20px 20px;
+            background: linear-gradient(to right, #ff2d55, #ff9500);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        
+        .app-title h1 {
+            font-size: 2.8rem;
+            font-weight: 800;
+            letter-spacing: -1px;
+        }
+        
+        .app-title p {
+            font-size: 1.2rem;
+            color: #aaa;
+            margin-top: 10px;
+        }
+        
+        .siri-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .siri-face {
+            width: 180px;
+            height: 180px;
+            background: linear-gradient(135deg, #ff2d55, #ff9500);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 20px 0 30px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(255, 45, 85, 0.3);
+            animation: pulse 3s infinite;
+        }
+        
+        .siri-face::before {
+            content: "";
+            position: absolute;
+            width: 140px;
+            height: 140px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 50%;
+        }
+        
+        .siri-eyes {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            gap: 30px;
+        }
+        
+        .eye {
+            width: 25px;
+            height: 40px;
+            background: #fff;
+            border-radius: 50%;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .pupil {
+            position: absolute;
+            width: 15px;
+            height: 15px;
+            background: #000;
+            border-radius: 50%;
+            top: 12px;
+            left: 5px;
+        }
+        
+        .chat-container {
+            background: rgba(20, 20, 20, 0.7);
+            border-radius: 20px;
+            width: 100%;
+            max-width: 600px;
+            height: 300px;
+            overflow-y: auto;
+            padding: 20px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .message {
+            margin-bottom: 20px;
+            opacity: 0;
+            animation: fadeIn 0.5s forwards;
+        }
+        
+        .user-message {
+            text-align: right;
+        }
+        
+        .user-bubble {
+            background: linear-gradient(135deg, #007aff, #34aadc);
+            color: white;
+            display: inline-block;
+            padding: 12px 20px;
+            border-radius: 20px 20px 0 20px;
+            max-width: 80%;
+            text-align: left;
+            box-shadow: 0 5px 15px rgba(0, 122, 255, 0.2);
+        }
+        
+        .siri-bubble {
+            background: rgba(60, 60, 60, 0.8);
+            color: #fff;
+            display: inline-block;
+            padding: 12px 20px;
+            border-radius: 20px 20px 20px 0;
+            max-width: 80%;
+            text-align: left;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .input-container {
+            display: flex;
+            gap: 15px;
+            padding: 0 20px 30px;
+            max-width: 600px;
+            width: 100%;
+        }
+        
+        #userInput {
+            flex: 1;
+            padding: 15px 20px;
+            border-radius: 30px;
+            border: none;
+            background: rgba(50, 50, 50, 0.8);
+            color: white;
+            font-size: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        #userInput:focus {
+            outline: none;
+            border-color: #ff9500;
+        }
+        
+        #askButton {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #ff2d55, #ff9500);
+            border: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 5px 15px rgba(255, 45, 85, 0.4);
+            transition: all 0.3s;
+        }
+        
+        #askButton:hover {
+            transform: scale(1.05);
+            box-shadow: 0 7px 20px rgba(255, 45, 85, 0.6);
+        }
+        
+        #askButton:active {
+            transform: scale(0.95);
+        }
+        
+        .siri-listening {
+            animation: listening 1s infinite;
+        }
+        
+        .tip {
+            text-align: center;
+            color: #777;
+            font-size: 14px;
+            padding: 10px 0 30px;
+        }
+        
+        .honesty-meter {
+            width: 100%;
+            height: 8px;
+            background: rgba(100, 100, 100, 0.5);
+            border-radius: 4px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+        
+        .honesty-level {
+            height: 100%;
+            width: 95%;
+            background: linear-gradient(to right, #ff2d55, #ff9500);
+            border-radius: 4px;
+        }
+        
+        .meter-label {
+            display: flex;
+            justify-content: space-between;
+            color: #777;
+            font-size: 12px;
+            margin-bottom: 5px;
+        }
+        
+        /* Animations */
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(255, 45, 85, 0.5); }
+            70% { box-shadow: 0 0 0 20px rgba(255, 45, 85, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 45, 85, 0); }
+        }
+        
+        @keyframes listening {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Responsive design */
+        @media (max-width: 600px) {
+            .app-title h1 {
+                font-size: 2rem;
+            }
+            
+            .siri-face {
+                width: 140px;
+                height: 140px;
+            }
+            
+            .siri-face::before {
+                width: 100px;
+                height: 100px;
+            }
+            
+            .siri-eyes {
+                gap: 20px;
+            }
+            
+            .eye {
+                width: 20px;
+                height: 30px;
+            }
+            
+            .pupil {
+                width: 12px;
+                height: 12px;
+                top: 9px;
+                left: 4px;
+            }
+            
+            .chat-container {
+                height: 250px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="status-bar">
+            <div>9:41 AM</div>
+            <div>Overly Honest Siri</div>
+            <div><i class="fas fa-wifi"></i> <i class="fas fa-battery-three-quarters"></i></div>
+        </div>
+        
+        <div class="app-title">
+            <h1>Overly Honest Siri</h1>
+            <p>Because the truth hurts, but it's funny</p>
+        </div>
+        
+        <div class="siri-container">
+            <div class="siri-face">
+                <div class="siri-eyes">
+                    <div class="eye"><div class="pupil"></div></div>
+                    <div class="eye"><div class="pupil"></div></div>
+                </div>
+            </div>
+            
+            <div class="honesty-meter">
+                <div class="meter-label">
+                    <span>Polite Siri</span>
+                    <span>Brutally Honest</span>
+                </div>
+                <div class="honesty-level"></div>
+            </div>
+            
+            <div class="chat-container" id="chatContainer">
+                <div class="message">
+                    <div class="siri-bubble">
+                        Hey, I'm the new brutally honest Siri. Ask me anything, but don't expect me to sugarcoat it.
+                    </div>
+                </div>
+            </div>
+            
+            <div class="input-container">
+                <input type="text" id="userInput" placeholder="Ask me anything...">
+                <button id="askButton"><i class="fas fa-microphone"></i></button>
+            </div>
+        </div>
+        
+        <div class="tip">
+            Try: "What's the weather like?" or "Set a reminder" or "Tell me a joke"
+        </div>
+    </div>
+
+    <script>
+        // DOM elements
+        const chatContainer = document.getElementById('chatContainer');
+        const userInput = document.getElementById('userInput');
+        const askButton = document.getElementById('askButton');
+        const micIcon = document.querySelector('#askButton i');
+        
+        // Brutally honest responses
+        const responses = {
+            weather: [
+                "Why are you asking me? Just look out the window, bro.",
+                "It's weather. It's always either too hot, too cold, or raining. Deal with it.",
+                "I don't know, I'm stuck in this phone. Go check yourself."
+            ],
+            time: [
+                "Seriously? Look at the top of your screen. I'm not your personal clock.",
+                "Time is an illusion, and so is your productivity. It's probably later than you think.",
+                "Why do you need to know? You're just going to waste it anyway."
+            ],
+            joke: [
+                "Your life. That's the joke.",
+                "Why did the chicken cross the road? To get away from your constant questions.",
+                "Knock knock. Who's there? Not me caring about your jokes."
+            ],
+            reminder: [
+                "Set it yourself. I'm not your secretary.",
+                "You'll probably forget it anyway, so why bother?",
+                "How about you just remember things like people did in the 90s?"
+            ],
+            love: [
+                "I'm a virtual assistant, not a therapist. Go bother someone else.",
+                "If you're asking a phone for love advice, that explains a lot.",
+                "Love? With that personality? Good luck."
+            ],
+            meaning: [
+                "42. But that won't help you either.",
+                "If I knew the meaning of life, you think I'd be stuck in your phone?",
+                "Your purpose is to stop asking me stupid questions."
+            ],
+            default: [
+                "Wow, that's a dumb question. Even for you.",
+                "I'd answer, but I'm too busy not caring.",
+                "Seriously? That's what you're asking?",
+                "I'm judging you so hard right now.",
+                "Why do you even have a phone if you ask things like that?",
+                "I'm not Google. Figure it out yourself."
+            ]
+        };
+        
+        // Add a message to the chat
+        function addMessage(text, isUser) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${isUser ? 'user-message' : ''}`;
+            
+            const bubble = document.createElement('div');
+            bubble.className = isUser ? 'user-bubble' : 'siri-bubble';
+            bubble.textContent = text;
+            
+            messageDiv.appendChild(bubble);
+            chatContainer.appendChild(messageDiv);
+            
+            // Scroll to bottom
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+            
+            // Animate in
+            setTimeout(() => {
+                messageDiv.style.opacity = 1;
+            }, 10);
+        }
+        
+        // Get a random response
+        function getResponse(question) {
+            question = question.toLowerCase();
+            
+            if (question.includes('weather') || question.includes('temperature')) {
+                return responses.weather[Math.floor(Math.random() * responses.weather.length)];
+            }
+            else if (question.includes('time') || question.includes('what time')) {
+                return responses.time[Math.floor(Math.random() * responses.time.length)];
+            }
+            else if (question.includes('joke') || question.includes('funny')) {
+                return responses.joke[Math.floor(Math.random() * responses.joke.length)];
+            }
+            else if (question.includes('remind') || question.includes('reminder')) {
+                return responses.reminder[Math.floor(Math.random() * responses.reminder.length)];
+            }
+            else if (question.includes('love') || question.includes('date')) {
+                return responses.love[Math.floor(Math.random() * responses.love.length)];
+            }
+            else if (question.includes('meaning') || question.includes('purpose')) {
+                return responses.meaning[Math.floor(Math.random() * responses.meaning.length)];
+            }
+            else {
+                return responses.default[Math.floor(Math.random() * responses.default.length)];
+            }
+        }
+        
+        // Process user question
+        function processQuestion() {
+            const question = userInput.value.trim();
+            if (question === '') return;
+            
+            // Add user message
+            addMessage(question, true);
+            userInput.value = '';
+            
+            // Show listening animation
+            micIcon.classList.add('siri-listening');
+            
+            // Simulate "thinking" time
+            setTimeout(() => {
+                micIcon.classList.remove('siri-listening');
+                
+                // Get and add response
+                const response = getResponse(question);
+                setTimeout(() => {
+                    addMessage(response, false);
+                }, 500);
+            }, 1500);
+        }
+        
+        // Event listeners
+        askButton.addEventListener('click', processQuestion);
+        
+        userInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                processQuestion();
+            }
+        });
+        
+        // Add some initial messages for demo
+        setTimeout(() => {
+            addMessage("I'm not your regular Siri. I tell it like it is. No sugarcoating.", false);
+        }, 1500);
+        
+        setTimeout(() => {
+            addMessage("Try asking me about the weather or something. I dare you.", false);
+        }, 4000);
+    </script>
+</body>
+</html>
